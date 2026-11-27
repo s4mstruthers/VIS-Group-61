@@ -1,0 +1,159 @@
+{
+ "f1": {
+  "solar_plants": 30.5,
+  "solar_cap": 3.3,
+  "coal_plants": 6.7,
+  "coal_cap": 34.4,
+  "top1_share": 21.7,
+  "lt10_plants": 39.0,
+  "lt10_cap": 0.9
+ },
+ "f2": {
+  "since2000": 64.0,
+  "years": {
+   "Russia": 1960,
+   "Ukraine": 1971,
+   "Czechia": 1973,
+   "United States": 1978,
+   "Kazakhstan": 1982,
+   "Romania": 1983,
+   "Spain": 1984,
+   "Poland": 1985,
+   "Germany": 1985,
+   "South Africa": 1987,
+   "Italy": 1992,
+   "Turkey": 1993,
+   "Japan": 1997,
+   "Thailand": 1999,
+   "China": 2007,
+   "Philippines": 2007,
+   "Malaysia": 2009,
+   "India": 2010,
+   "Indonesia": 2012,
+   "South Korea": 2016
+  }
+ },
+ "f3": {
+  "plants_rep": 11400,
+  "us_share": 85.0,
+  "countries_rep": 40,
+  "cap_rep": 36.0,
+  "china_cap": 25.0
+ },
+ "f4": {
+  "year_missing_plants": 50.0,
+  "countries_lt10": 78,
+  "matrix": {
+   "Commissioning year": {
+    "China": 80.0,
+    "United States": 100.0,
+    "India": 88.0,
+    "Russia": 65.0,
+    "Japan": 21.0,
+    "Brazil": 97.0,
+    "Canada": 2.0,
+    "Germany": 76.0,
+    "France": 3.0,
+    "South Korea": 29.0,
+    "United Kingdom": 0.0,
+    "Saudi Arabia": 100.0
+   },
+   "Owner": {
+    "China": 71.0,
+    "United States": 100.0,
+    "India": 4.0,
+    "Russia": 100.0,
+    "Japan": 98.0,
+    "Brazil": 0.0,
+    "Canada": 74.0,
+    "Germany": 86.0,
+    "France": 3.0,
+    "South Korea": 98.0,
+    "United Kingdom": 92.0,
+    "Saudi Arabia": 100.0
+   },
+   "Reported generation": {
+    "China": 0.0,
+    "United States": 99.0,
+    "India": 88.0,
+    "Russia": 0.0,
+    "Japan": 0.0,
+    "Brazil": 0.0,
+    "Canada": 0.0,
+    "Germany": 63.0,
+    "France": 73.0,
+    "South Korea": 0.0,
+    "United Kingdom": 4.0,
+    "Saudi Arabia": 0.0
+   },
+   "Year of capacity data": {
+    "China": 0.0,
+    "United States": 99.0,
+    "India": 88.0,
+    "Russia": 0.0,
+    "Japan": 0.0,
+    "Brazil": 99.0,
+    "Canada": 98.0,
+    "Germany": 0.0,
+    "France": 0.0,
+    "South Korea": 0.0,
+    "United Kingdom": 0.0,
+    "Saudi Arabia": 0.0
+   }
+  }
+ },
+ "f5": {
+  "n": {
+   "Nuclear": 106,
+   "Solar": 2215,
+   "Wind": 1060,
+   "Coal": 528,
+   "Geothermal": 60,
+   "Hydro": 1713,
+   "Gas": 1547,
+   "Waste": 500,
+   "Oil": 599
+  },
+  "ape": {
+   "Nuclear": 6.7,
+   "Solar": 12.7,
+   "Wind": 13.8,
+   "Coal": 26.7,
+   "Geothermal": 30.6,
+   "Hydro": 34.7,
+   "Gas": 78.0,
+   "Waste": 97.0,
+   "Oil": 4071.4
+  }
+ },
+ "f6": {
+  "n": 281,
+  "cf": [
+   0.559,
+   0.538,
+   0.486,
+   0.439,
+   0.435,
+   0.435,
+   0.408
+  ],
+  "twh": [
+   1105,
+   1099,
+   1023,
+   898,
+   898,
+   873,
+   938
+  ],
+  "cap_gw": 247
+ },
+ "f7": {
+  "Africa": 0.126,
+  "Asia": 0.592,
+  "South America": 0.635,
+  "Europe": 1.419,
+  "Oceania": 1.834,
+  "North America": 2.517
+ }
+}

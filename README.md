@@ -46,10 +46,10 @@ vis_tool/
   assets/               CSS from the course's Dash template
 data/
   raw/                  Original WRI files, unedited (CSV + README + release notes)
-  external/             Natural Earth country population (public domain), for kW per person
+  external/             Natural Earth countries (public domain): population CSV + low-res boundaries
   processed/            Generated tables (run `python -m vis_tool.data`)
 analysis/               Exploratory scripts behind the project plan (numbered, run in order)
-docs/                   Report figures, meetings/ (dated notes), feedback/
+docs/                   figures/ (plan charts as PDF), meetings/ (dated notes), feedback/
 ```
 
 ## Current state (interim)
