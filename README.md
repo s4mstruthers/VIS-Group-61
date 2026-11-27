@@ -49,7 +49,7 @@ data/
   external/             Natural Earth country population (public domain), for kW per person
   processed/            Generated tables (run `python -m vis_tool.data`)
 analysis/               Exploratory scripts behind the project plan (numbered, run in order)
-docs/                   Figures and notes for the report
+docs/                   Report figures, meetings/ (dated notes), feedback/
 ```
 
 ## Current state (interim)

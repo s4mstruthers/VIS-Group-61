@@ -1,3 +1,3 @@
 # docs
 
-Figures, mock-ups and notes that feed the report. Keep report figures here so they are versioned with the code that made them.
+Figures, mock-ups and notes that feed the report, plus `meetings/` (dated notes: decisions and who did what) and `feedback/` (teacher and peer feedback).
