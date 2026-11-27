@@ -1,0 +1,178 @@
+iso_a3,name,continent,pop_est,gdp_md_est
+AFG,Afghanistan,Asia,38041754.0,19291
+AGO,Angola,Africa,31825295.0,88815
+ALB,Albania,Europe,2854191.0,15279
+ARE,United Arab Emirates,Asia,9770529.0,421142
+ARG,Argentina,South America,44938712.0,445445
+ARM,Armenia,Asia,2957731.0,13672
+ATA,Antarctica,Antarctica,4490.0,898
+ATF,Fr. S. Antarctic Lands,Seven seas (open ocean),140.0,16
+AUS,Australia,Oceania,25364307.0,1396567
+AUT,Austria,Europe,8877067.0,445075
+AZE,Azerbaijan,Asia,10023318.0,48047
+BDI,Burundi,Africa,11530580.0,3012
+BEL,Belgium,Europe,11484055.0,533097
+BEN,Benin,Africa,11801151.0,14390
+BFA,Burkina Faso,Africa,20321378.0,15990
+BGD,Bangladesh,Asia,163046161.0,302571
+BGR,Bulgaria,Europe,6975761.0,68558
+BHS,Bahamas,North America,389482.0,13578
+BIH,Bosnia and Herz.,Europe,3301000.0,20164
+BLR,Belarus,Europe,9466856.0,63080
+BLZ,Belize,North America,390353.0,1879
+BOL,Bolivia,South America,11513100.0,40895
+BRA,Brazil,South America,211049527.0,1839758
+BRN,Brunei,Asia,433285.0,13469
+BTN,Bhutan,Asia,763092.0,2530
+BWA,Botswana,Africa,2303697.0,18340
+CAF,Central African Rep.,Africa,4745185.0,2220
+CAN,Canada,North America,37589262.0,1736425
+CHE,Switzerland,Europe,8574832.0,703082
+CHL,Chile,South America,18952038.0,282318
+CHN,China,Asia,1397715000.0,14342903
+CIV,Côte d'Ivoire,Africa,25716544.0,58539
+CMR,Cameroon,Africa,25876380.0,39007
+COD,Dem. Rep. Congo,Africa,86790567.0,50400
+COG,Congo,Africa,5380508.0,12267
+COL,Colombia,South America,50339443.0,323615
+CRI,Costa Rica,North America,5047561.0,61801
+CUB,Cuba,North America,11333483.0,100023
+CYN,N. Cyprus,Asia,326000.0,3600
+CYP,Cyprus,Asia,1198575.0,24948
+CZE,Czechia,Europe,10669709.0,250680
+DEU,Germany,Europe,83132799.0,3861123
+DJI,Djibouti,Africa,973560.0,3324
+DNK,Denmark,Europe,5818553.0,350104
+DOM,Dominican Rep.,North America,10738958.0,88941
+DZA,Algeria,Africa,43053054.0,171091
+ECU,Ecuador,South America,17373662.0,107435
+EGY,Egypt,Africa,100388073.0,303092
+ERI,Eritrea,Africa,6081196.0,2065
+ESH,W. Sahara,Africa,603253.0,907
+ESP,Spain,Europe,47076781.0,1393490
+EST,Estonia,Europe,1326590.0,31471
+ETH,Ethiopia,Africa,112078730.0,95912
+FIN,Finland,Europe,5520314.0,269296
+FJI,Fiji,Oceania,889953.0,5496
+FLK,Falkland Is.,South America,3398.0,282
+FRA,France,Europe,67059887.0,2715518
+GAB,Gabon,Africa,2172579.0,16874
+GBR,United Kingdom,Europe,66834405.0,2829108
+GEO,Georgia,Asia,3720382.0,17477
+GHA,Ghana,Africa,30417856.0,66983
+GIN,Guinea,Africa,12771246.0,12296
+GMB,Gambia,Africa,2347706.0,1826
+GNB,Guinea-Bissau,Africa,1920922.0,1339
+GNQ,Eq. Guinea,Africa,1355986.0,11026
+GRC,Greece,Europe,10716322.0,209852
+GRL,Greenland,North America,56225.0,3051
+GTM,Guatemala,North America,16604026.0,76710
+GUY,Guyana,South America,782766.0,5173
+HND,Honduras,North America,9746117.0,25095
+HRV,Croatia,Europe,4067500.0,60752
+HTI,Haiti,North America,11263077.0,14332
+HUN,Hungary,Europe,9769949.0,163469
+IDN,Indonesia,Asia,270625568.0,1119190
+IND,India,Asia,1366417754.0,2868929
+IRL,Ireland,Europe,4941444.0,388698
+IRN,Iran,Asia,82913906.0,453996
+IRQ,Iraq,Asia,39309783.0,234094
+ISL,Iceland,Europe,361313.0,24188
+ISR,Israel,Asia,9053300.0,394652
+ITA,Italy,Europe,60297396.0,2003576
+JAM,Jamaica,North America,2948279.0,16458
+JOR,Jordan,Asia,10101694.0,44502
+JPN,Japan,Asia,126264931.0,5081769
+KAZ,Kazakhstan,Asia,18513930.0,181665
+KEN,Kenya,Africa,52573973.0,95503
+KGZ,Kyrgyzstan,Asia,6456900.0,8454
+KHM,Cambodia,Asia,16486542.0,27089
+KOR,South Korea,Asia,51709098.0,1646739
+KOS,Kosovo,Europe,1794248.0,7926
+KWT,Kuwait,Asia,4207083.0,134628
+LAO,Laos,Asia,7169455.0,18173
+LBN,Lebanon,Asia,6855713.0,51991
+LBR,Liberia,Africa,4937374.0,3070
+LBY,Libya,Africa,6777452.0,52091
+LKA,Sri Lanka,Asia,21803000.0,84008
+LSO,Lesotho,Africa,2125268.0,2376
+LTU,Lithuania,Europe,2786844.0,54627
+LUX,Luxembourg,Europe,619896.0,71104
+LVA,Latvia,Europe,1912789.0,34102
+MAR,Morocco,Africa,36471769.0,119700
+MDA,Moldova,Europe,2657637.0,11968
+MDG,Madagascar,Africa,26969307.0,14114
+MEX,Mexico,North America,127575529.0,1268870
+MKD,North Macedonia,Europe,2083459.0,12547
+MLI,Mali,Africa,19658031.0,17279
+MMR,Myanmar,Asia,54045420.0,76085
+MNE,Montenegro,Europe,622137.0,5542
+MNG,Mongolia,Asia,3225167.0,13996
+MOZ,Mozambique,Africa,30366036.0,15291
+MRT,Mauritania,Africa,4525696.0,7600
+MWI,Malawi,Africa,18628747.0,7666
+MYS,Malaysia,Asia,31949777.0,364681
+NAM,Namibia,Africa,2494530.0,12366
+NCL,New Caledonia,Oceania,287800.0,10770
+NER,Niger,Africa,23310715.0,12911
+NGA,Nigeria,Africa,200963599.0,448120
+NIC,Nicaragua,North America,6545502.0,12520
+NLD,Netherlands,Europe,17332850.0,907050
+NOR,Norway,Europe,5347896.0,403336
+NPL,Nepal,Asia,28608710.0,30641
+NZL,New Zealand,Oceania,4917000.0,206928
+OMN,Oman,Asia,4974986.0,76331
+PAK,Pakistan,Asia,216565318.0,278221
+PAN,Panama,North America,4246439.0,66800
+PER,Peru,South America,32510453.0,226848
+PHL,Philippines,Asia,108116615.0,376795
+PNG,Papua New Guinea,Oceania,8776109.0,24829
+POL,Poland,Europe,37970874.0,595858
+PRI,Puerto Rico,North America,3193694.0,104988
+PRK,North Korea,Asia,25666161.0,40000
+PRT,Portugal,Europe,10269417.0,238785
+PRY,Paraguay,South America,7044636.0,38145
+PSE,Palestine,Asia,4685306.0,16276
+QAT,Qatar,Asia,2832067.0,175837
+ROU,Romania,Europe,19356544.0,250077
+RUS,Russia,Europe,144373535.0,1699876
+RWA,Rwanda,Africa,12626950.0,10354
+SAU,Saudi Arabia,Asia,34268528.0,792966
+SDN,Sudan,Africa,42813238.0,30513
+SEN,Senegal,Africa,16296364.0,23578
+SLB,Solomon Is.,Oceania,669823.0,1589
+SLE,Sierra Leone,Africa,7813215.0,4121
+SLV,El Salvador,North America,6453553.0,27022
+SOL,Somaliland,Africa,5096159.0,17836
+SOM,Somalia,Africa,10192317.3,4719
+SRB,Serbia,Europe,6944975.0,51475
+SSD,S. Sudan,Africa,11062113.0,11998
+SUR,Suriname,South America,581363.0,3697
+SVK,Slovakia,Europe,5454073.0,105079
+SVN,Slovenia,Europe,2087946.0,54174
+SWE,Sweden,Europe,10285453.0,530883
+SWZ,eSwatini,Africa,1148130.0,4471
+SYR,Syria,Asia,17070135.0,98830
+TCD,Chad,Africa,15946876.0,11314
+TGO,Togo,Africa,8082366.0,5490
+THA,Thailand,Asia,69625582.0,543548
+TJK,Tajikistan,Asia,9321018.0,8116
+TKM,Turkmenistan,Asia,5942089.0,40761
+TLS,Timor-Leste,Asia,1293119.0,2017
+TTO,Trinidad and Tobago,North America,1394973.0,24269
+TUN,Tunisia,Africa,11694719.0,38796
+TUR,Turkey,Asia,83429615.0,761425
+TWN,Taiwan,Asia,23568378.0,1127000
+TZA,Tanzania,Africa,58005463.0,63177
+UGA,Uganda,Africa,44269594.0,35165
+UKR,Ukraine,Europe,44385155.0,153781
+URY,Uruguay,South America,3461734.0,56045
+USA,United States of America,North America,328239523.0,21433226
+UZB,Uzbekistan,Asia,33580650.0,57921
+VEN,Venezuela,South America,28515829.0,482359
+VNM,Vietnam,Asia,96462106.0,261921
+VUT,Vanuatu,Oceania,299882.0,934
+YEM,Yemen,Asia,29161922.0,22581
+ZAF,South Africa,Africa,58558270.0,351431
+ZMB,Zambia,Africa,17861030.0,23309
+ZWE,Zimbabwe,Africa,14645468.0,21440
