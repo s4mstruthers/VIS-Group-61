@@ -33,6 +33,34 @@ Open the link printed in the terminal (normally <http://127.0.0.1:8050>).
 The base map needs an internet connection. To run fully offline, set `MAP_STYLE = "white-bg"` in
 `vis_tool/config.py`.
 
+## Headroom prototype (data-centre siting, mock-up v4)
+
+A second app on the `headroom-prototype` branch, beside the map prototype above. It answers
+*which countries can power a new data centre with renewable electricity?* with six linked views.
+
+```bash
+python siting_app.py      # then open http://127.0.0.1:8051 (app.py keeps 8050)
+```
+
+| View | Task | Interaction |
+|---|---|---|
+| 1 Economy, scale and share | T1 | click a dot to shortlist; box/lasso in any panel filters views 1, 2 and 4 |
+| 2 More renewables than wealth predicts | T6 | click a dot to shortlist |
+| 3 Plant output: level and yearly stability | T5 | hover for the quartiles |
+| 4 What countries build, and generate | T2 T4 | click a row to shortlist/focus; click a header to sort |
+| 5 Where in the country | T3 | pick the cell size; box/lasso cells to fill view 6 |
+| 6 Plants in the region | T7 | click a plant for its card |
+
+The shortlist sits in the header: click a name to show it in views 5 and 6, × to remove it,
+*export* to download the shortlist as CSV. Code lives in `headroom/` (one file per view in
+`headroom/views/`, settings in `headroom/config.py`, derived data in `headroom/data.py`, styling in
+`headroom/assets/headroom.css`). It reuses `vis_tool/data.py` for loading.
+
+Known limits (also in the mock-up's "still weak" list): no demand data, so capacity per person stands in
+for surplus; the GDP fit is one model (R² 0.40, 145 countries); view 3 is 93 % US plants; many
+countries (Norway included) have no commissioning years or reported generation, so they show
+"unknown" and hatched bars.
+
 ## What is in the repository
 
 ```
