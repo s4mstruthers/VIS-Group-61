@@ -46,7 +46,8 @@ vis_tool/
   assets/               CSS from the course's Dash template
 data/
   raw/                  Original WRI files, unedited (CSV + README + release notes)
-  external/             Natural Earth country population (public domain), for kW per person
+  external/             Natural Earth country population (public domain), for kW per person;
+                        OWID/Ember country electricity balance (generation, demand, net imports)
   processed/            Generated tables (run `python -m vis_tool.data`)
 analysis/               Exploratory scripts behind the project plan (numbered, run in order)
 docs/                   Figures and notes for the report
@@ -94,5 +95,9 @@ Global filters (fuel class, minimum capacity, data confidence) apply to every vi
   Engine. Licence: CC BY 4.0. See `data/raw/README.txt`.
 * Methodology: Byers et al. (2021), *A Global Database of Power Plants*, WRI Technical Note; Yin et al.
   (2020), *Estimating Power Plant Generation in the Global Power Plant Database*, WRI Technical Note.
+* Country electricity generation, demand and net imports: Our World in Data energy dataset
+  (`data/external/owid-energy-data.csv` + codebook), downloaded 2026-11-28 from
+  <https://github.com/owid/energy-data> (commit f8de88a). The electricity columns come from Ember,
+  *Yearly Electricity Data*. Licence: CC BY 4.0. Used by `analysis/05_electricity_balance.py`.
 * Country population: Natural Earth 1:110m admin-0 countries (public domain), as shipped with GeoPandas.
 * Dash/Plotly starting structure and CSS: the course's Dash framework template.
