@@ -123,4 +123,6 @@ Global filters (fuel class, minimum capacity, data confidence) apply to every vi
 * Methodology: Byers et al. (2021), *A Global Database of Power Plants*, WRI Technical Note; Yin et al.
   (2020), *Estimating Power Plant Generation in the Global Power Plant Database*, WRI Technical Note.
 * Country population: Natural Earth 1:110m admin-0 countries (public domain), as shipped with GeoPandas.
+* Country outlines (siting screen, view 5): Natural Earth 1:50m admin-0 countries v5.1.2 (public domain),
+  slimmed into `data/external/naturalearth_50m/` by `python -m headroom.boundaries`.
 * Dash/Plotly starting structure and CSS: the course's Dash framework template.

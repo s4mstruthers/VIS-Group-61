@@ -156,6 +156,12 @@ def _hex_round(q, r):
     return rx.astype(int), rz.astype(int)
 
 
+def wrap_lon(lon, lon0):
+    """Shift longitudes to within 180 degrees of lon0, so countries that cross
+    the antimeridian (US Aleutians, Russia, Fiji) stay in one piece."""
+    return ((np.asarray(lon) - lon0 + 180) % 360) - 180 + lon0
+
+
 def hexbin(iso: str, km: float):
     """Bin one country's plants into pointy-top hexagons `km` across (flat to flat).
 
@@ -167,7 +173,8 @@ def hexbin(iso: str, km: float):
     if p.empty:
         return pd.DataFrame(), p, 0
     lat0 = np.deg2rad(p["latitude"].mean())
-    p["x"] = p["longitude"] * 111.32 * np.cos(lat0)
+    p["lon_w"] = wrap_lon(p["longitude"], p["longitude"].median())
+    p["x"] = p["lon_w"] * 111.32 * np.cos(lat0)
     p["y"] = p["latitude"] * 110.57
     size = km / np.sqrt(3)                     # centre-to-corner radius
     q = (np.sqrt(3) / 3 * p["x"] - p["y"] / 3) / size

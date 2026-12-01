@@ -76,7 +76,7 @@ app.layout = html.Div(id="page", children=[
             html.Span("click any dot or row to add · brush an axis in view 1 to filter", className="muted"),
             html.Button(["Export shortlist ↓", html.Span("T8", className="tasks")], id="export",
                         className="export-btn"),
-            html.Span("GPPD v1.3 · Natural Earth population · WRI coverage note", className="muted right"),
+            html.Span("GPPD v1.3 · Natural Earth population and 1:50m boundaries · WRI coverage note", className="muted right"),
         ]),
     ]),
 

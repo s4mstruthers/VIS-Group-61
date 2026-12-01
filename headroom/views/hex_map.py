@@ -5,6 +5,8 @@ The focused country's plants binned into fixed-size hexagons (default 50 km).
   * mark    : hexagon (area = fixed, so size carries no data)
   * hue     : main source of the cell by capacity; grey when it is not renewable
   * lightness (two steps only): main source holds 80 %+ of the cell, or less
+  * outline : thin pale country border (Natural Earth 1:50m), no fill, under
+              the cells; parts far from any plant (e.g. remote islands) are left out
 Interaction: box- or lasso-select cells; view 6 lists the plants inside.
 
 AI-assisted (Claude) for Group 61.
@@ -14,7 +16,8 @@ import numpy as np
 import plotly.graph_objects as go
 
 from .. import config
-from ..data import hexbin
+from ..boundaries import rings
+from ..data import hexbin, wrap_lon
 from .common import base_layout
 
 
@@ -31,14 +34,43 @@ def _hexagon(cx, cy, radius):
     return list(cx + rr * np.cos(angles)), list(cy + rr * np.sin(angles))
 
 
+OUTLINE_COLOUR = "#c4c7cc"
+OUTLINE_MARGIN_KM = 300   # keep outline parts within this distance of the plants
+
+
+def _outline_trace(iso, binned):
+    """The country border in the same local projection as the cells."""
+    lat0 = np.deg2rad(binned["latitude"].mean())
+    lon0 = binned["longitude"].median()
+    kx, ky = 111.32 * np.cos(lat0), 110.57
+    x0, x1 = binned["x"].min() - OUTLINE_MARGIN_KM, binned["x"].max() + OUTLINE_MARGIN_KM
+    y0, y1 = binned["y"].min() - OUTLINE_MARGIN_KM, binned["y"].max() + OUTLINE_MARGIN_KM
+    xs, ys = [], []
+    for ring in rings(iso):
+        rx = list(wrap_lon([lon for lon, _ in ring], lon0) * kx)
+        ry = [lat * ky for _, lat in ring]
+        if max(rx) < x0 or min(rx) > x1 or max(ry) < y0 or min(ry) > y1:
+            continue
+        xs += rx + [None]
+        ys += ry + [None]
+    if not xs:
+        return None
+    return go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=OUTLINE_COLOUR, width=0.8),
+                      hoverinfo="skip")
+
+
 def figure(iso, km):
-    cells, _, radius = hexbin(iso, km)
+    cells, binned, radius = hexbin(iso, km)
     fig = go.Figure()
     if cells.empty:
         fig.add_annotation(text="No plants in the data", showarrow=False,
                            xref="paper", yref="paper", x=0.5, y=0.5)
         fig.update_layout(base_layout(xaxis=dict(visible=False), yaxis=dict(visible=False)))
         return fig
+
+    outline = _outline_trace(iso, binned)
+    if outline is not None:
+        fig.add_trace(outline)   # first trace, so it sits under the cells
 
     cells = cells.assign(colour=[_cell_colour(m, s) for m, s in zip(cells["main"], cells["main_share"])])
     # One filled trace per colour; polygons separated by None.
