@@ -1,12 +1,13 @@
 """
-View 4 · What countries build, and generate (T2, T4).
+View 4 · What countries build, and generate (T3).
 
 One row per country: the shortlist first, then comparators (default list, or
 the countries brushed in view 1).
   * Renewable share : bullet graph, bar = share, tick = world median
   * kW per person   : bullet graph, bar = renewable kW per person,
-                      tick = what GDP per person predicts (view 2's line)
-  * Diversity       : grey bar, 1 - Herfindahl of the renewable mix (scaled)
+                      tick = world median
+  * Diversity       : grey bar, 1 - Herfindahl of the renewable mix (scaled,
+                      0 = one source, 1 = even over all five)
   * one column per source: capacity in GW (bar in the source hue) above
     generation in TWh (ink bar if reported, hatched if modelled)
 Every source column has its own scale; no bar means no data.
@@ -19,7 +20,7 @@ it with CSS rather than Plotly.
 from dash import html
 
 from .. import config
-from ..data import countries, world_median_share
+from ..data import countries, world
 
 SORTS = {
     "ren_share": "Renewable share",
@@ -57,7 +58,8 @@ def _source_cell(row, s, cap_max, gen_max):
     ])
 
 
-def table(shortlist, focus, brushed=None, sort_key="ren_share"):
+def table_rows(shortlist, brushed=None, sort_key="ren_share"):
+    """Shortlist first, then comparators (or the brushed countries). Views 2 and 4 share it."""
     c = countries()
     short = [i for i in shortlist if i in c.index]
     pool = [i for i in (brushed or config.COMPARATORS) if i in c.index and i not in short]
@@ -66,10 +68,15 @@ def table(shortlist, focus, brushed=None, sort_key="ren_share"):
     else:
         pool = pool[: max(config.TABLE_ROWS - len(short), 0)]
     rest = c.loc[pool].sort_values(sort_key, ascending=False).index.tolist()
-    rows = c.loc[short + rest]
+    return c.loc[short + rest]
 
-    median = world_median_share()
-    kw_max = float(rows[["kw_pp", "kw_expected"]].max().max())
+
+def table(shortlist, focus, brushed=None, sort_key="ren_share"):
+    rows = table_rows(shortlist, brushed, sort_key)
+    short = [i for i in shortlist if i in rows.index]
+    w = world()
+    median, kw_median = w["median_share"], w["median_kw_pp"]
+    kw_max = max(float(rows["kw_pp"].max()), kw_median)
     cap_max = {s: float(rows[f"cap_{s}"].max()) for s in config.SOURCES}
     gen_max = {s: float(rows[f"gen_{s}"].max(skipna=True) or 0) for s in config.SOURCES}
 
@@ -99,8 +106,8 @@ def table(shortlist, focus, brushed=None, sort_key="ren_share"):
                         className="col-country"),
                 html.Td(_bullet(r["ren_share"], median, 1.0,
                                 f"{r['ren_share']:.0%} renewable · world median {median:.0%}")),
-                html.Td(_bullet(r["kw_pp"], r["kw_expected"], kw_max,
-                                f"{r['kw_pp']:.2f} kW per person · expected from GDP {r['kw_expected']:.2f}")),
+                html.Td(_bullet(r["kw_pp"], kw_median, kw_max,
+                                f"{r['kw_pp']:.2f} kW per person · world median {kw_median:.2f}")),
                 html.Td(html.Div(className="div-bar",
                                  style={"width": f"{_pct(r['diversity'], 1.0)}%"}),
                         title=f"Diversity {r['diversity']:.2f}" if r["diversity"] == r["diversity"] else "No renewables"),
@@ -113,7 +120,7 @@ def table(shortlist, focus, brushed=None, sort_key="ren_share"):
 def legend():
     return html.Div(className="table-legend", children=[
         html.Div([html.Span(className="lg-bar"), " bar ",
-                  html.Span(className="lg-tick"), " share: world median · kW: expected from GDP"]),
+                  html.Span(className="lg-tick"), " share and kW: world median · diversity: 0 = one source"]),
         html.Div([
             html.Div([html.Span(className="lg-cap"), " capacity, GW  ",
                       html.Span(className="lg-gen"), f" reported generation, TWh {config.GEN_YEAR}  ",

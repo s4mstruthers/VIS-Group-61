@@ -1,5 +1,5 @@
 """
-View 5 · Where in the country (T3).
+View 5 · Where in the country (T6).
 
 The focused country's plants binned into fixed-size hexagons (default 50 km).
   * mark    : hexagon (area = fixed, so size carries no data)

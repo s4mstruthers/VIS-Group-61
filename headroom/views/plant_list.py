@@ -5,7 +5,8 @@ Renewable plants of the focused country (or of the cells brushed in view 5),
 largest first, with a card for one plant.
   * card    : name, source, capacity, yearly generation 2013-2019
               (ink = reported, hatched = modelled estimate)
-  * table   : plant, capacity bar (grey = magnitude), commissioning year
+  * table   : plant, capacity bar (grey = magnitude), 2017 output in GWh
+              with a hatch mark when it is modelled rather than reported
 Interaction: click a plant to show it in the card.
 
 AI-assisted (Claude) for Group 61.
@@ -76,7 +77,7 @@ def panel(iso, cells=None, plant_id=None):
     rows = []
     for _, p in top.iterrows():
         is_card = p["gppd_idnr"] == card_plant["gppd_idnr"]
-        year = p["commissioning_year"]
+        gen, reported = p["best_gen"], p["reported_gen"]
         rows.append(html.Tr(id={"type": "plant", "id": p["gppd_idnr"]}, n_clicks=0,
                             className="row" + (" focus" if is_card else ""), children=[
             html.Td([html.Span(className="ring" if is_card else "dot",
@@ -84,19 +85,21 @@ def panel(iso, cells=None, plant_id=None):
                      p["name"]], className="col-plant"),
             html.Td(html.Div(className="mw-bar", style={"width": f"{100 * p['capacity_mw'] / mw_max:.0f}%"}),
                     title=f"{p['capacity_mw']:,.0f} MW"),
-            html.Td(f"{year:.0f}" if year == year else "unknown",
-                    className="year-cell" + ("" if year == year else " unknown")),
+            html.Td([f"{gen:,.0f}" if gen == gen else "none",
+                     html.Span(className="mod-mark") if gen == gen and not reported else None],
+                    className="gen-cell" + ("" if gen == gen else " unknown"),
+                    title=("reported" if reported else "modelled, not reported") if gen == gen else "no estimate"),
         ]))
 
-    dated = df["commissioning_year"].notna().mean()
-    note = ("None of these plants has a commissioning year in the data." if dated == 0
-            else f"{dated:.0%} of these plants have a commissioning year.")
+    reported = df["reported_gen"].mean()
+    note = ("None of these plants reports output: all values are modelled." if reported == 0
+            else f"{reported:.0%} of these plants report {config.GEN_YEAR} output; hatched values are modelled.")
     header = f"{len(df):,} renewable plants · {df['capacity_mw'].sum() / 1000:,.1f} GW"
     return html.Div([
         _card(card_plant),
         html.Div(header, className="muted small list-head"),
         html.Table(className="plant-table", children=[
-            html.Thead(html.Tr([html.Th("Plant"), html.Th("MW ▼"), html.Th("Year")])),
+            html.Thead(html.Tr([html.Th("Plant"), html.Th("MW ▼"), html.Th(f"GWh {config.GEN_YEAR}", className="num")])),
             html.Tbody(rows),
         ]),
         html.Div(note, className="muted small"),

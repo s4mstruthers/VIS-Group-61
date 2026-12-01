@@ -3,9 +3,9 @@ Data for the Headroom prototype, built on the repo's existing loader.
 
 Tables:
   * countries()     one row per country: renewable share, GW, kW per person,
-                    GDP, the GDP fit (view 2), and per-source capacity and
-                    generation (view 4).
-  * fit()           the log-log fit of renewable kW per person on GDP per person.
+                    source diversity, reported share (view 2), and per-source
+                    capacity and generation (view 4).
+  * world()         world references (medians, reported share).
   * plant_output()  plant-level capacity factor and its year-to-year variation
                     for renewable plants with enough reported years (view 3).
   * hexbin()        a country's plants binned into fixed-size hexagons (view 5).
@@ -71,42 +71,42 @@ def countries() -> pd.DataFrame:
     # split over all five sources and 0 = a single source.
     c["diversity"] = ((1 - (shares ** 2).sum(axis=1)) / (1 - 1 / len(config.SOURCES))).where(c["ren_gw"] > 0)
 
-    # Natural Earth: population and GDP (gdp_md_est is in million US$).
-    c = c.join(ne[["pop_est", "gdp_md_est"]], how="inner")
-    c["gdp_bn"] = c["gdp_md_est"] / 1000
-    c["gdp_pp"] = c["gdp_md_est"] * 1e6 / c["pop_est"]
-    c["kw_pp"] = c["ren_gw"] * 1e6 / c["pop_est"]
+    # Share of renewable capacity whose plants report generation in any year
+    # 2013-2019 (view 2, T5). The rest of the output is modelled by WRI.
+    gen_cols = [f"generation_gwh_{y}" for y in config.GEN_YEARS]
+    rep_any = ren[ren[gen_cols].notna().any(axis=1)]
+    c["ren_reported_gw"] = rep_any.groupby("country")["capacity_mw"].sum().reindex(c.index).fillna(0) / 1000
+    c["reported_share"] = (c["ren_reported_gw"] / c["ren_gw"]).where(c["ren_gw"] > 0)
 
-    a, b, _, _ = fit_params(c)
-    c["kw_expected"] = 10 ** (a + b * np.log10(c["gdp_pp"]))
-    c["residual"] = np.log10(c["kw_pp"].where(c["kw_pp"] > 0)) - np.log10(c["kw_expected"])
+    # Natural Earth population (GDP is deliberately not used: see mock-up v5).
+    c = c.join(ne[["pop_est"]], how="inner")
+    c["kw_pp"] = c["ren_gw"] * 1e6 / c["pop_est"]
     return c
 
 
-def fit_params(c: pd.DataFrame):
-    """Least-squares fit of log10(kW per person) on log10(GDP per person)."""
-    d = c[(c["kw_pp"] > 0) & (c["gdp_pp"] > 0)]
-    x, y = np.log10(d["gdp_pp"]), np.log10(d["kw_pp"])
-    b, a = np.polyfit(x, y, 1)
-    r2 = float(np.corrcoef(x, y)[0, 1] ** 2)
-    return float(a), float(b), r2, len(d)
-
-
 @lru_cache(maxsize=1)
-def fit():
+def screened() -> pd.DataFrame:
+    """Countries with any renewable plant: the population views 1 and 2 screen."""
     c = countries()
-    a, b, r2, n = fit_params(c)
-    return {"a": a, "b": b, "r2": r2, "n": n}
+    return c[c["ren_gw"] > 0]
 
 
 @lru_cache(maxsize=1)
-def world_median_share() -> float:
-    return float(countries()["ren_share"].median())
+def world() -> dict:
+    """World references: medians for the bullet ticks, reported share for view 2."""
+    c = screened()
+    return {
+        "median_share": float(countries()["ren_share"].median()),
+        "median_kw_pp": float(c["kw_pp"].median()),
+        "reported_share": float(c["ren_reported_gw"].sum() / c["ren_gw"].sum()),
+        "nothing_reported": int((c["reported_share"] == 0).sum()),
+        "n": len(c),
+    }
 
 
 def no_renewables() -> list[str]:
     c = countries()
-    return sorted(c.loc[c["ren_gw"] == 0, "name"].tolist(), key=lambda n: -c.loc[c["name"] == n, "gdp_bn"].iloc[0])
+    return sorted(c.loc[c["ren_gw"] == 0, "name"].tolist())
 
 
 # --------------------------------------------------------------------------- #

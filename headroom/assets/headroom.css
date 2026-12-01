@@ -127,4 +127,25 @@ h1 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 28px; font-weig
 .plant-table tr.row { cursor: pointer; }
 .plant-table tr.row:hover td { background: #fafafa; }
 .mw-bar { height: 6px; background: #555; }
-.year-cell.unknown { color: #9a9a9a; font-style: italic; }
+.gen-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.plant-table th.num { text-align: right; }
+.mod-mark { display: inline-block; width: 12px; height: 9px; margin-left: 5px; background: var(--hatch); vertical-align: -1px; }
+.gen-cell.unknown, .year-cell.unknown { color: #9a9a9a; font-style: italic; }
+
+/* View 2: reporting ------------------------------------------------------ */
+.sub-head { font-weight: 500; margin: 4px 0 8px; }
+.sub-head.second { margin-top: 18px; }
+.rep-row { cursor: pointer; display: grid; grid-template-columns: 22% 1fr 18%; align-items: center; gap: 10px; height: 25px; }
+.rep-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-track { position: relative; height: 12px; background: var(--hatch); }
+.rep-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+.rep-ref { position: absolute; top: -8px; bottom: -8px; width: 1px; background: #444; }
+.rep-val { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.rep-axis { position: relative; height: 16px; margin: 0 calc(18% + 10px) 0 calc(22% + 10px); font-size: 12px; color: var(--muted); }
+.rep-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.coverage { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; font-size: 13px; }
+.cov-name { font-weight: 500; margin-bottom: 4px; }
+.cov-track { height: 6px; background: var(--track); margin-bottom: 6px; }
+.cov-bar { height: 100%; }
+.export-btn { border: 1.5px solid var(--ink); border-radius: 3px; background: white; padding: 2px 8px; cursor: pointer; font-weight: 500; }
+.export-btn .tasks { margin-left: 6px; }

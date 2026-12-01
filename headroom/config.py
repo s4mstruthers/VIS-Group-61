@@ -52,6 +52,14 @@ HEX_SIZES_KM = [25, 50, 100]
 DEFAULT_HEX_KM = 50
 DOMINANT_SHARE = 0.8
 
-# View 2 labels this many countries above and below the fitted line.
-LABEL_ABOVE = 3
-LABEL_BELOW = 2
+# View 2: how much of each source's world capacity the database holds.
+# Source: Byers et al. (2021), WRI technical note "A Global Database of Power
+# Plants", Table 2. Values copied from mock-up v5: check them against the
+# note before the final report. External constants, not computed from the CSV.
+DATABASE_COVERAGE = {
+    "Geothermal": 0.90,
+    "Hydro": 0.88,
+    "Biomass": 0.76,
+    "Wind": 0.39,
+    "Solar": 0.30,
+}

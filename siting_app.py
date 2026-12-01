@@ -1,16 +1,18 @@
 """
-Headroom: which countries can power a new data centre with renewable electricity?
+Siting screen: where is renewable power strong enough to study for a new data centre?
 
-Prototype of the v4 siting mock-up. Run: `python siting_app.py`, then open
+Prototype of the v5 siting mock-up. Run: `python siting_app.py`, then open
 http://127.0.0.1:8051 (the map prototype in app.py keeps port 8050).
 
 Six linked views (see headroom/views/, one file each):
-  1 Economy, scale and share   T1   brush any panel -> filters view 2 and the table
-  2 More renewables than wealth predicts   T6
-  3 Plant output: level and yearly stability   T5
-  4 What countries build, and generate   T2 T4
-  5 Where in the country   T3   brush cells -> view 6 lists their plants
+  1 The needs against each other   T1 T2   brush any panel -> filters views 2 and 4
+  2 How much of each number is reported   T5
+  3 Plant output: level and yearly stability   T4
+  4 What countries build, and generate   T3
+  5 Where in the country   T6   brush cells -> view 6 lists their plants
   6 Plants in the region   T7
+  Export shortlist button   T8
+Task numbers follow the proposed T1-T8 in Group61_Interim_ToDo.pdf.
 Click any country dot or table row to add it to the shortlist; the most
 recently added or clicked country is the one views 5 and 6 show.
 
@@ -24,11 +26,11 @@ from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update
 
 from headroom import config
 from headroom.data import countries, hexbin
-from headroom.views import country_table, economy, hex_map, plant_list, plant_output, wealth
+from headroom.views import country_table, economy, hex_map, plant_list, plant_output, reporting
 
 app = Dash(
     __name__,
-    title="Headroom",
+    title="Siting screen",
     assets_folder=str(Path(__file__).parent / "headroom" / "assets"),
     external_stylesheets=[
         "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
@@ -63,32 +65,32 @@ app.layout = html.Div(id="page", children=[
 
     html.Header(children=[
         html.Div(className="title-row", children=[
-            html.H1("Headroom"),
-            html.Span("Which countries can power a new data centre with renewable electricity?",
+            html.H1("Siting screen"),
+            html.Span("Where is renewable power strong enough to study for a new data centre?",
                       className="question"),
             legend,
         ]),
         html.Div(className="title-row sub", children=[
             html.Span("SHORTLIST", className="label"),
             html.Div(id="chips", className="chips"),
-            html.Span("click any dot or row to add · brush an axis in view 1 to filter ·", className="muted"),
-            html.Button("export", id="export", className="link-btn"),
-            html.Span("GPPD v1.3 · Natural Earth population and GDP", className="muted right"),
+            html.Span("click any dot or row to add · brush an axis in view 1 to filter", className="muted"),
+            html.Button(["Export shortlist ↓", html.Span("T8", className="tasks")], id="export",
+                        className="export-btn"),
+            html.Span("GPPD v1.3 · Natural Earth population · WRI coverage note", className="muted right"),
         ]),
     ]),
 
     html.Div(className="grid", children=[
-        view(1, "Economy, scale and share", "T1 · every pair of the three",
-             dcc.Graph(id="v1", config=GRAPH_CONFIG, className="g-v1"), cls="v1"),
-        view(2, "More renewables than wealth predicts", "T6",
-             dcc.Graph(id="v2", config=GRAPH_CONFIG, className="g-v2"),
-             note=wealth.footnote(), cls="v2"),
-        view(3, "Plant output: level and yearly stability", "T5 · reported plants",
+        view(1, "The needs against each other", "T1 · T2 · every pair of the three",
+             dcc.Graph(id="v1", config=GRAPH_CONFIG, className="g-v1"),
+             note=html.Span(id="v1-note"), cls="v1"),
+        view(2, "How much of each number is reported", "T5", html.Div(id="v2"), cls="v2"),
+        view(3, "Plant output: level and yearly stability", "T4 · reported plants",
              dcc.Graph(id="v3", figure=plant_output.figure(), config=GRAPH_CONFIG, className="g-v3"),
              note=plant_output.footnote(), cls="v3"),
-        view(4, "What countries build, and generate", "T2 · T4",
+        view(4, "What countries build, and generate", "T3",
              html.Div([html.Div(id="v4"), country_table.legend()]), cls="v4"),
-        view(5, "Where in the country", "T3", html.Div(className="map-wrap", children=[
+        view(5, "Where in the country", "T6", html.Div(className="map-wrap", children=[
                 dcc.Graph(id="v5", config=GRAPH_CONFIG, className="g-v5"),
                 html.Div(id="v5-brush", className="map-brush"),
                 html.Div(id="v5-caption", className="map-caption"),
@@ -119,20 +121,21 @@ def _iso_from_click(click):
 
 @app.callback(
     Output("shortlist", "data"), Output("focus", "data"),
-    Input("v1", "clickData"), Input("v2", "clickData"),
+    Input("v1", "clickData"),
     Input({"type": "row", "iso": ALL}, "n_clicks"),
+    Input({"type": "rep-row", "iso": ALL}, "n_clicks"),
     Input({"type": "chip", "iso": ALL}, "n_clicks"),
     Input({"type": "chip-x", "iso": ALL}, "n_clicks"),
     State("shortlist", "data"), State("focus", "data"),
     prevent_initial_call=True,
 )
-def update_shortlist(click1, click2, _rows, _chips, _xs, shortlist, focus):
+def update_shortlist(click1, _rows, _rep_rows, _chips, _xs, shortlist, focus):
     trig = ctx.triggered_id
     if trig is None or not ctx.triggered[0]["value"]:
         return no_update, no_update   # pattern inputs re-render with n_clicks 0
     shortlist = list(shortlist)
-    if trig in ("v1", "v2"):
-        iso = _iso_from_click(click1 if trig == "v1" else click2)
+    if trig == "v1":
+        iso = _iso_from_click(click1)
     else:
         iso = trig["iso"]
     if iso is None:
@@ -177,9 +180,15 @@ def draw_v1(shortlist, sel):
     return economy.figure(shortlist, brushed(sel))
 
 
-@app.callback(Output("v2", "figure"), Input("shortlist", "data"), Input("v1", "selectedData"))
-def draw_v2(shortlist, sel):
-    return wealth.figure(shortlist, brushed(sel))
+@app.callback(Output("v1-note", "children"), Input("v1", "selectedData"))
+def note_v1(sel):
+    return economy.footnote(brushed(sel))
+
+
+@app.callback(Output("v2", "children"), Input("shortlist", "data"), Input("v1", "selectedData"),
+              Input("sort", "data"))
+def draw_v2(shortlist, sel, sort_key):
+    return reporting.panel(shortlist, brushed(sel), sort_key)
 
 
 @app.callback(Output("sort", "data"), Input({"type": "sort", "key": ALL}, "n_clicks"),
@@ -241,8 +250,8 @@ def pick_plant(_, __):
 @app.callback(Output("download", "data"), Input("export", "n_clicks"), State("shortlist", "data"),
               prevent_initial_call=True)
 def export(_, shortlist):
-    cols = ["name", "ren_share", "ren_gw", "kw_pp", "kw_expected", "residual", "diversity",
-            "gdp_bn", "gdp_pp", "pop_est"] + [f"cap_{s}" for s in config.SOURCES] \
+    cols = ["name", "ren_share", "ren_gw", "kw_pp", "diversity",
+            "reported_share", "pop_est"] + [f"cap_{s}" for s in config.SOURCES] \
         + [f"gen_{s}" for s in config.SOURCES] + [f"rep_{s}" for s in config.SOURCES]
     out = C.loc[[i for i in shortlist if i in C.index], cols]
     return dcc.send_data_frame(out.to_csv, "headroom_shortlist.csv")
