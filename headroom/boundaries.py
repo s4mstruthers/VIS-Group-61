@@ -1,5 +1,5 @@
 """
-Country outlines for view 5, from Natural Earth 1:50m admin-0 countries
+Country outlines for view E, from Natural Earth 1:50m admin-0 countries
 (public domain, v5.1.2). 1:110m is too coarse at country scale.
 
 The slimmed file (code + geometry only, coordinates rounded to 0.001 degree)

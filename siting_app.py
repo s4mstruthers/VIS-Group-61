@@ -5,17 +5,17 @@ Prototype of the v5 siting mock-up. Run: `python siting_app.py`, then open
 http://127.0.0.1:8051 (the map prototype in app.py keeps port 8050).
 
 Six linked views (see headroom/views/, one file each):
-  1 The needs against each other   T1 T2   brush panels -> filters views 2 and 4;
+  A The needs against each other   T1 T2   brush panels -> filters views B and D;
                                            brushes in different panels combine (AND)
-  2 How much of each number is reported   T5
-  3 Plant output: level and yearly stability   T4
-  4 What countries build, and generate   T3
-  5 Where in the country   T6   brush cells -> view 6 lists their plants
-  6 Plants in the region   T7
+  B How much of each number is reported   T5
+  C Plant output: level and yearly stability   T4
+  D What countries build, and generate   T3
+  E Where in the country   T6   brush cells -> view F lists their plants
+  F Plants in the region   T7
   Export shortlist button   T1 (keep the shortlist for hand-over)
 Task numbers follow the group's final list, T1 to T7; T2 is the high-level task.
 Click any country dot or table row to add it to the shortlist; the most
-recently added or clicked country is the one views 5 and 6 show.
+recently added or clicked country is the one views E and F show.
 
 AI-assisted (Claude) for Group 61, built on vis_tool/data.py. Mark your own
 changes per file as the README asks.
@@ -62,7 +62,7 @@ app.layout = html.Div(id="page", children=[
     dcc.Store(id="focus", data=config.DEFAULT_SHORTLIST[0]),
     dcc.Store(id="sort", data="ren_share"),
     dcc.Store(id="plant", data=None),
-    dcc.Store(id="brushes", data={}),   # view 1: {panel: {"isos": [...], "range": {...}}}
+    dcc.Store(id="brushes", data={}),   # view A: {panel: {"isos": [...], "range": {...}}}
     dcc.Download(id="download"),
 
     html.Header(children=[
@@ -75,7 +75,7 @@ app.layout = html.Div(id="page", children=[
         html.Div(className="title-row sub", children=[
             html.Span("SHORTLIST", className="label"),
             html.Div(id="chips", className="chips"),
-            html.Span("click any dot or row to add · brush view 1 to filter; brushes in different panels combine", className="muted"),
+            html.Span("click any dot or row to add · brush view A to filter; brushes in different panels combine", className="muted"),
             html.Button(["Export shortlist ↓", html.Span("T1", className="tasks")], id="export",
                         className="export-btn"),
             html.Span("GPPD v1.3 · Natural Earth population and 1:50m boundaries · WRI coverage note", className="muted right"),
@@ -83,16 +83,16 @@ app.layout = html.Div(id="page", children=[
     ]),
 
     html.Div(className="grid", children=[
-        view(1, "The needs against each other", ["T1 · ", html.B("T2 (high)"), " · every pair of the three"],
+        view("A", "The needs against each other", ["T1 · ", html.B("T2 (high)"), " · every pair of the three"],
              dcc.Graph(id="v1", config=GRAPH_CONFIG, className="g-v1"),
              note=html.Span(id="v1-note"), cls="v1"),
-        view(2, "How much of each number is reported", "T5", html.Div(id="v2"), cls="v2"),
-        view(3, "Plant output: level and yearly stability", "T4 · reported plants",
+        view("B", "How much of each number is reported", "T5", html.Div(id="v2"), cls="v2"),
+        view("C", "Plant output: level and yearly stability", "T4 · reported plants",
              dcc.Graph(id="v3", config=GRAPH_CONFIG, className="g-v3"),
              note=plant_output.footnote(), cls="v3"),
-        view(4, "What countries build, and generate", "T3",
+        view("D", "What countries build, and generate", "T3",
              html.Div([html.Div(id="v4"), country_table.legend()]), cls="v4"),
-        view(5, "Where in the country", "T6", html.Div(className="map-wrap", children=[
+        view("E", "Where in the country", "T6", html.Div(className="map-wrap", children=[
                 dcc.Graph(id="v5", config=GRAPH_CONFIG, className="g-v5"),
                 html.Div(id="v5-brush", className="map-brush"),
                 html.Div(id="v5-caption", className="map-caption"),
@@ -105,7 +105,7 @@ app.layout = html.Div(id="page", children=[
                                 value=config.DEFAULT_HEX_KM, clearable=False, searchable=False,
                                 className="hex-km"),
              cls="v5"),
-        view(6, "Plants in the region", "T7", html.Div(id="v6"), cls="v6"),
+        view("F", "Plants in the region", "T7", html.Div(id="v6"), cls="v6"),
     ]),
 ])
 
@@ -160,7 +160,7 @@ def chips(shortlist, focus):
         name = C.loc[iso, "name"].replace("United States of America", "United States")
         out.append(html.Span(className="chip" + (" focus" if iso == focus else ""), children=[
             html.Button([html.Span(className="ring"), name], id={"type": "chip", "iso": iso},
-                        n_clicks=0, className="chip-name", title="Show in views 5 and 6"),
+                        n_clicks=0, className="chip-name", title="Show in views E and F"),
             html.Button("×", id={"type": "chip-x", "iso": iso}, n_clicks=0,
                         className="chip-x", title="Remove from shortlist"),
         ]))
@@ -168,7 +168,7 @@ def chips(shortlist, focus):
 
 
 # --------------------------------------------------------------------------- #
-# View 1 brush -> views 1, 2 and 4
+# View A brush -> views A, B and D
 # --------------------------------------------------------------------------- #
 PANEL_OF_AXIS = {"x": "0", "x2": "1", "x3": "2"}
 
@@ -263,7 +263,7 @@ def draw_v4(shortlist, focus, brushes, sort_key):
 
 
 # --------------------------------------------------------------------------- #
-# Views 5 and 6
+# Views E and F
 # --------------------------------------------------------------------------- #
 @app.callback(Output("v5", "figure"), Output("v5-caption", "children"), Output("v5", "selectedData"),
               Output("v5-size", "children"),

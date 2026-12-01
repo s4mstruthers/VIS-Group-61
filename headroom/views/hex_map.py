@@ -1,5 +1,5 @@
 """
-View 5 · Where in the country (T6).
+View E · Where in the country (T6).
 
 The focused country's plants binned into fixed-size hexagons (default 50 km).
   * mark    : hexagon on a fixed grid (position = where)
@@ -9,7 +9,7 @@ The focused country's plants binned into fixed-size hexagons (default 50 km).
   * lightness (two steps only): main source holds 80 %+ of the cell, or less
   * outline : thin pale country border (Natural Earth 1:50m), no fill, under
               the cells; parts far from any plant (e.g. remote islands) are left out
-Interaction: box- or lasso-select cells; view 6 lists the plants inside.
+Interaction: box- or lasso-select cells; view F lists the plants inside.
 
 AI-assisted (Claude) for Group 61.
 """

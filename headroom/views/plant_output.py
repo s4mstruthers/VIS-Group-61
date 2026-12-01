@@ -1,5 +1,5 @@
 """
-View 3 · Plant output: level and yearly stability (T4).
+View C · Plant output: level and yearly stability (T4).
 
 Per renewable source, the distribution over plants of
   * capacity factor  = mean yearly generation / (capacity x 8,760 h)

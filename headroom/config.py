@@ -34,25 +34,25 @@ NON_RENEWABLE = "#9b9b9b"  # map cells whose main source is not renewable
 # comparators fill the table so the shortlist has context.
 DEFAULT_SHORTLIST = ["NOR", "PRY"]
 COMPARATORS = ["BRA", "CAN", "SWE", "CHN", "IND", "USA", "DEU"]
-TABLE_ROWS = 9           # shortlist + comparators shown in view 4
+TABLE_ROWS = 9           # shortlist + comparators shown in view D
 
 # Year of generation shown in the table (the last year with model estimates).
 GEN_YEAR = 2017
 GEN_YEARS = list(range(2013, 2020))
 
-# A source's generation counts as "reported" in view 4 when at least this share
+# A source's generation counts as "reported" in view D when at least this share
 # of its capacity in the country reports generation for GEN_YEAR.
 REPORTED_THRESHOLD = 0.5
 
-# View 3: plants need this many years of plausible reported generation.
+# View C: plants need this many years of plausible reported generation.
 MIN_REPORTED_YEARS = 3
 
-# View 5: hexagon size (flat-to-flat, km) and the "clear main source" cut-off.
+# View E: hexagon size (flat-to-flat, km) and the "clear main source" cut-off.
 HEX_SIZES_KM = [25, 50, 100]
 DEFAULT_HEX_KM = 50
 DOMINANT_SHARE = 0.8
 
-# View 2: how much of each source's world capacity the database holds.
+# View B: how much of each source's world capacity the database holds.
 # Source: Byers et al. (2021), WRI technical note "A Global Database of Power
 # Plants", Table 2. Values copied from mock-up v5: check them against the
 # note before the final report. External constants, not computed from the CSV.

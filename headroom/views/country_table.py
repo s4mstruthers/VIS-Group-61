@@ -1,8 +1,8 @@
 """
-View 4 · What countries build, and generate (T3).
+View D · What countries build, and generate (T3).
 
 One row per country: the shortlist first, then comparators (default list, or
-the countries brushed in view 1).
+the countries brushed in view A).
   * Renewable share : bullet graph, bar = share, tick = world median
   * kW per person   : bullet graph, bar = renewable kW per person,
                       tick = world median
@@ -68,7 +68,7 @@ def _source_cell(row, s):
 
 
 def table_rows(shortlist, brushed=None, sort_key="ren_share"):
-    """Shortlist first, then comparators (or the brushed countries). Views 2 and 4 share it."""
+    """Shortlist first, then comparators (or the brushed countries). Views B and D share it."""
     c = countries()
     short = [i for i in shortlist if i in c.index]
     pool = [i for i in (config.COMPARATORS if brushed is None else brushed)

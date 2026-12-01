@@ -1,7 +1,7 @@
 """
-View 6 · Plants in the region (T7).
+View F · Plants in the region (T7).
 
-Renewable plants of the focused country (or of the cells brushed in view 5),
+Renewable plants of the focused country (or of the cells brushed in view E),
 largest first, with a card for one plant.
   * card    : name, source, capacity, data source (provenance, e.g. ENTSOE),
               yearly generation 2013-2019

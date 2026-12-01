@@ -1,5 +1,5 @@
 """
-View 1 · The needs against each other (T1, T2): one row of a scatterplot matrix.
+View A · The needs against each other (T1, T2): one row of a scatterplot matrix.
 
 Every pair of the three siting needs, side by side: renewable share of
 capacity, renewable kW per person, and source diversity. Countries with at
@@ -80,6 +80,8 @@ def footnote(brushed=None, panels=()) -> str:
     if brushed is None:
         return (f"{n} countries with renewable plants · hover a dot for its name · brush panels to "
                 "filter; brushes in different panels combine (AND)")
-    where = "panel " + " and ".join(str(p) for p in panels) if panels else "view 1"
+    names = {1: "first", 2: "second", 3: "third"}
+    where = ("the " + " and ".join(names[p] for p in panels) + (" plots" if len(panels) > 1 else " plot")
+             if panels else "view A")
     return (f"Brushed in {where} (AND): {len(brushed)} of {n} countries · the rest stay grey "
             "in all three · double-click to clear")

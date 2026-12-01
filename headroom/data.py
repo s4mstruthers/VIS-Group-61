@@ -3,12 +3,12 @@ Data for the Headroom prototype, built on the repo's existing loader.
 
 Tables:
   * countries()     one row per country: renewable share, GW, kW per person,
-                    source diversity, reported share (view 2), and per-source
-                    capacity and generation (view 4).
+                    source diversity, reported share (view B), and per-source
+                    capacity and generation (view D).
   * world()         world references (medians, reported share).
   * plant_output()  plant-level capacity factor and its year-to-year variation
-                    for renewable plants with enough reported years (view 3).
-  * hexbin()        a country's plants binned into fixed-size hexagons (view 5).
+                    for renewable plants with enough reported years (view C).
+  * hexbin()        a country's plants binned into fixed-size hexagons (view E).
 
 AI-assisted (Claude) for Group 61. Every derived attribute here belongs in the
 report's data abstraction; keep the two in sync.
@@ -72,7 +72,7 @@ def countries() -> pd.DataFrame:
     c["diversity"] = ((1 - (shares ** 2).sum(axis=1)) / (1 - 1 / len(config.SOURCES))).where(c["ren_gw"] > 0)
 
     # Share of renewable capacity whose plants report generation in any year
-    # 2013-2019 (view 2, T5). The rest of the output is modelled by WRI.
+    # 2013-2019 (view B, T5). The rest of the output is modelled by WRI.
     gen_cols = [f"generation_gwh_{y}" for y in config.GEN_YEARS]
     rep_any = ren[ren[gen_cols].notna().any(axis=1)]
     c["ren_reported_gw"] = rep_any.groupby("country")["capacity_mw"].sum().reindex(c.index).fillna(0) / 1000
@@ -86,14 +86,14 @@ def countries() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def screened() -> pd.DataFrame:
-    """Countries with any renewable plant: the population views 1 and 2 screen."""
+    """Countries with any renewable plant: the population views A and B screen."""
     c = countries()
     return c[c["ren_gw"] > 0]
 
 
 @lru_cache(maxsize=1)
 def world() -> dict:
-    """World references: medians for the bullet ticks, reported share for view 2."""
+    """World references: medians for the bullet ticks, reported share for view B."""
     c = screened()
     return {
         "median_share": float(countries()["ren_share"].median()),
@@ -110,7 +110,7 @@ def no_renewables() -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
-# View 3: plant output
+# View C: plant output
 # --------------------------------------------------------------------------- #
 @lru_cache(maxsize=1)
 def plant_output() -> pd.DataFrame:
@@ -141,7 +141,7 @@ def quartiles(values: pd.Series) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# View 5: hexagon binning
+# View E: hexagon binning
 # --------------------------------------------------------------------------- #
 def _hex_round(q, r):
     """Round fractional axial hex coordinates to the nearest hexagon."""

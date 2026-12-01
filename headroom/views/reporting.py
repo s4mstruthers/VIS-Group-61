@@ -1,16 +1,16 @@
 """
-View 2 · How much of each number is reported (T5).
+View B · How much of each number is reported (T5).
 
 Two parts, both about trust in the data rather than the data itself:
-  * per country (same rows as view 4): the share of renewable capacity whose
+  * per country (same rows as view D): the share of renewable capacity whose
     plants report output in any year 2013-2019. Ink = reported, hatched =
     modelled by WRI. The vertical line is the world share.
   * per source: how much of world capacity the database holds at all
     (WRI technical note, Table 2; constants in config.DATABASE_COVERAGE).
-Interaction: follows the shortlist and the view-1 brush, like view 4; click a
+Interaction: follows the shortlist and the view-A brush, like view D; click a
 row to add or focus the country.
 
-AI-assisted (Claude) for Group 61. Built as HTML so the hatching matches view 4.
+AI-assisted (Claude) for Group 61. Built as HTML so the hatching matches view D.
 """
 
 from dash import html
