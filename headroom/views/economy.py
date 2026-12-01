@@ -49,7 +49,7 @@ def figure(shortlist, brushed=None):
         if yl:
             d = d[d[yc] > 0]
         selected = None
-        if brushed:
+        if brushed is not None:
             selected = [k for k, iso in enumerate(d.index) if iso in set(brushed)]
         fig.add_trace(go.Scatter(
             x=d[xc], y=d[yc], customdata=np.array(d.index)[:, None],
@@ -75,9 +75,11 @@ def figure(shortlist, brushed=None):
     return fig
 
 
-def footnote(brushed=None) -> str:
+def footnote(brushed=None, panels=()) -> str:
     n = len(screened())
-    if not brushed:
-        return (f"{n} countries with renewable plants · brush any panel to filter; "
-                "unbrushed countries stay grey in all three")
-    return f"Brushed: {len(brushed)} of {n} countries · the rest stay grey in all three · double-click to clear"
+    if brushed is None:
+        return (f"{n} countries with renewable plants · hover a dot for its name · brush panels to "
+                "filter; brushes in different panels combine (AND)")
+    where = "panel " + " and ".join(str(p) for p in panels) if panels else "view 1"
+    return (f"Brushed in {where} (AND): {len(brushed)} of {n} countries · the rest stay grey "
+            "in all three · double-click to clear")

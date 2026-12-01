@@ -2,7 +2,9 @@
 View 5 · Where in the country (T6).
 
 The focused country's plants binned into fixed-size hexagons (default 50 km).
-  * mark    : hexagon (area = fixed, so size carries no data)
+  * mark    : hexagon on a fixed grid (position = where)
+  * size    : hexagon AREA = capacity in the cell; the largest cell fills its
+              slot. Cells below MIN_AREA keep that minimum so they stay visible.
   * hue     : main source of the cell by capacity; grey when it is not renewable
   * lightness (two steps only): main source holds 80 %+ of the cell, or less
   * outline : thin pale country border (Natural Earth 1:50m), no fill, under
@@ -27,10 +29,14 @@ def _cell_colour(main, share):
     return config.SOURCE_COLOURS[main] if share >= config.DOMINANT_SHARE else config.SOURCE_TINTS[main]
 
 
-def _hexagon(cx, cy, radius):
-    # Pointy-top hexagon, shrunk 8 % so neighbouring cells keep a white seam.
+MIN_AREA = 0.05   # smallest drawn area, as a share of a full cell
+
+
+def _hexagon(cx, cy, radius, area=1.0):
+    # Pointy-top hexagon, shrunk 8 % so neighbouring cells keep a white seam,
+    # then scaled so its area is proportional to `area` (radius ~ sqrt(area)).
     angles = np.deg2rad(np.arange(30, 391, 60))
-    rr = radius * 0.92
+    rr = radius * 0.92 * np.sqrt(max(area, MIN_AREA))
     return list(cx + rr * np.cos(angles)), list(cy + rr * np.sin(angles))
 
 
@@ -72,12 +78,13 @@ def figure(iso, km):
     if outline is not None:
         fig.add_trace(outline)   # first trace, so it sits under the cells
 
-    cells = cells.assign(colour=[_cell_colour(m, s) for m, s in zip(cells["main"], cells["main_share"])])
+    cells = cells.assign(colour=[_cell_colour(m, s) for m, s in zip(cells["main"], cells["main_share"])],
+                         area=cells["mw"] / cells["mw"].max())
     # One filled trace per colour; polygons separated by None.
     for colour, group in cells.groupby("colour"):
         xs, ys = [], []
-        for cx, cy in zip(group["cx"], group["cy"]):
-            hx, hy = _hexagon(cx, cy, radius)
+        for cx, cy, area in zip(group["cx"], group["cy"], group["area"]):
+            hx, hy = _hexagon(cx, cy, radius, area)
             xs += hx + [None]
             ys += hy + [None]
         fig.add_trace(go.Scatter(x=xs, y=ys, fill="toself", fillcolor=colour, mode="lines",
@@ -98,3 +105,10 @@ def figure(iso, km):
         uirevision=f"{iso}-{km}",   # a new country or cell size resets zoom and brush
     ))
     return fig
+
+
+def size_note(iso, km) -> str:
+    cells, _, _ = hexbin(iso, km)
+    if cells.empty:
+        return ""
+    return f"area = capacity · largest cell {cells['mw'].max():,.0f} MW"

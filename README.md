@@ -44,15 +44,15 @@ python siting_app.py      # then open http://127.0.0.1:8051 (app.py keeps 8050)
 
 | View | Task | Interaction |
 |---|---|---|
-| 1 The needs against each other (share, kW per person, diversity) | T1 T2 | click a dot to shortlist; box/lasso in any panel filters views 1, 2 and 4 |
+| 1 The needs against each other (share, kW per person, diversity) | T1 T2 (high) | click a dot to shortlist; box/lasso in any panel filters views 1, 2 and 4; brushes in different panels combine (AND) |
 | 2 How much of each number is reported | T5 | click a row to shortlist/focus |
-| 3 Plant output: level and yearly stability | T4 | hover for the quartiles |
-| 4 What countries build, and generate | T3 | click a row to shortlist/focus; click a header to sort |
-| 5 Where in the country | T6 | pick the cell size; box/lasso cells to fill view 6 |
-| 6 Plants in the region (capacity, 2017 output, reported or modelled) | T7 | click a plant for its card |
-| Export shortlist button | T8 | downloads the shortlist with its values as CSV |
+| 3 Plant output: level and yearly stability | T4 | shows the focused country's share of each source; hover for the quartiles |
+| 4 What countries build, and generate (each source as % of the country's renewable capacity, one 0–100% scale) | T3 | click a row to shortlist/focus; click a header to sort |
+| 5 Where in the country (hex area = capacity) | T6 | pick the cell size; box/lasso cells to fill view 6 |
+| 6 Plants in the region (capacity, 2017 output, reported or modelled, data source) | T7 | click a plant for its card |
+| Export shortlist button | T1 | downloads the shortlist with its values as CSV |
 
-Task numbers follow the proposed T1 to T8 in the interim to-do list. Code lives in `headroom/` (one
+Task numbers follow the group's final list, T1 to T7. Code lives in `headroom/` (one
 file per view in `headroom/views/`, settings in `headroom/config.py`, derived data in
 `headroom/data.py`, styling in `headroom/assets/headroom.css`). It reuses `vis_tool/data.py`.
 

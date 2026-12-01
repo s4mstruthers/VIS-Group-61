@@ -8,9 +8,11 @@ the countries brushed in view 1).
                       tick = world median
   * Diversity       : grey bar, 1 - Herfindahl of the renewable mix (scaled,
                       0 = one source, 1 = even over all five)
-  * one column per source: capacity in GW (bar in the source hue) above
-    generation in TWh (ink bar if reported, hatched if modelled)
-Every source column has its own scale; no bar means no data.
+  * one column per source: share of the country's renewable capacity (bar in
+    the source hue) above share of its renewable generation (ink if reported,
+    hatched if modelled). Every source column uses the same 0-100 % scale, so
+    lengths compare across a row (the mix) and down a column.
+No bar means no data.
 Interaction: click a row to add or focus the country; click a header to sort.
 
 AI-assisted (Claude) for Group 61. Built as plain HTML so the group can edit
@@ -42,19 +44,26 @@ def _bullet(value, ref, vmax, title):
     ])
 
 
-def _source_cell(row, s, cap_max, gen_max):
+def _source_cell(row, s):
+    """Source share of the country's renewable capacity (hue) above its share of
+    renewable generation (ink if reported, hatched if modelled), both 0-100 %."""
     cap, gen, rep = row[f"cap_{s}"], row[f"gen_{s}"], row[f"rep_{s}"]
     if cap <= 0:
         return html.Td(className="src")
-    gen_ok = gen == gen and gen > 0
-    title = (f"{s}: {cap:,.1f} GW capacity · "
-             + (f"{gen:,.1f} TWh in {config.GEN_YEAR}, {'reported' if rep else 'modelled'}"
-                if gen_ok else "no generation data"))
+    cap_share = cap / row["ren_gw"]
+    gen_total = sum(row[f"gen_{x}"] for x in config.SOURCES if row[f"gen_{x}"] == row[f"gen_{x}"])
+    gen_ok = gen == gen and gen > 0 and gen_total > 0
+    gen_share = gen / gen_total if gen_ok else 0
+    title = (f"{s}: {cap_share:.0%} of renewable capacity ({cap:,.1f} GW) · "
+             + (f"{gen_share:.0%} of renewable generation in {config.GEN_YEAR} ({gen:,.1f} TWh, "
+                f"{'reported' if rep else 'modelled'})" if gen_ok else "no generation data"))
     return html.Td(className="src", title=title, children=[
-        html.Div(className="src-cap", style={"width": f"{max(_pct(cap, cap_max), 1.5)}%",
-                                             "background": config.SOURCE_COLOURS[s]}),
-        html.Div(className="src-gen " + ("reported" if rep else "modelled"),
-                 style={"width": f"{max(_pct(gen, gen_max), 1.5) if gen_ok else 0}%"}),
+        html.Div(className="src-track", children=[
+            html.Div(className="src-cap", style={"width": f"{max(_pct(cap_share, 1.0), 1.5)}%",
+                                                 "background": config.SOURCE_COLOURS[s]}),
+            html.Div(className="src-gen " + ("reported" if rep else "modelled"),
+                     style={"width": f"{max(_pct(gen_share, 1.0), 1.5) if gen_ok else 0}%"}),
+        ]),
     ])
 
 
@@ -62,8 +71,9 @@ def table_rows(shortlist, brushed=None, sort_key="ren_share"):
     """Shortlist first, then comparators (or the brushed countries). Views 2 and 4 share it."""
     c = countries()
     short = [i for i in shortlist if i in c.index]
-    pool = [i for i in (brushed or config.COMPARATORS) if i in c.index and i not in short]
-    if brushed:  # the brush can hold many countries; keep the largest renewable fleets
+    pool = [i for i in (config.COMPARATORS if brushed is None else brushed)
+            if i in c.index and i not in short]
+    if brushed is not None:  # the brush can hold many countries; keep the largest renewable fleets
         pool = c.loc[pool].nlargest(config.TABLE_ROWS - len(short), "ren_gw").index.tolist()
     else:
         pool = pool[: max(config.TABLE_ROWS - len(short), 0)]
@@ -77,8 +87,6 @@ def table(shortlist, focus, brushed=None, sort_key="ren_share"):
     w = world()
     median, kw_median = w["median_share"], w["median_kw_pp"]
     kw_max = max(float(rows["kw_pp"].max()), kw_median)
-    cap_max = {s: float(rows[f"cap_{s}"].max()) for s in config.SOURCES}
-    gen_max = {s: float(rows[f"gen_{s}"].max(skipna=True) or 0) for s in config.SOURCES}
 
     def header(key, label):
         arrow = " ▼" if key == sort_key else ""
@@ -111,7 +119,7 @@ def table(shortlist, focus, brushed=None, sort_key="ren_share"):
                 html.Td(html.Div(className="div-bar",
                                  style={"width": f"{_pct(r['diversity'], 1.0)}%"}),
                         title=f"Diversity {r['diversity']:.2f}" if r["diversity"] == r["diversity"] else "No renewables"),
-                *[_source_cell(r, s, cap_max[s], gen_max[s]) for s in config.SOURCES],
+                *[_source_cell(r, s) for s in config.SOURCES],
             ],
         ))
     return html.Table(className="country-table", children=[html.Thead(head), html.Tbody(body)])
@@ -122,10 +130,10 @@ def legend():
         html.Div([html.Span(className="lg-bar"), " bar ",
                   html.Span(className="lg-tick"), " share and kW: world median · diversity: 0 = one source"]),
         html.Div([
-            html.Div([html.Span(className="lg-cap"), " capacity, GW  ",
-                      html.Span(className="lg-gen"), f" reported generation, TWh {config.GEN_YEAR}  ",
+            html.Div([html.Span(className="lg-cap"), " share of renewable capacity  ",
+                      html.Span(className="lg-gen"), f" share of renewable generation {config.GEN_YEAR}  ",
                       html.Span(className="lg-mod"), " modelled, not reported"]),
-            html.Div("Each source column has its own scale · no bar: no data · "
-                     "fossil left out so grey keeps one meaning", className="muted"),
+            html.Div("Every source column runs 0 to 100%, so a row reads as the country's mix · "
+                     "no bar: no data · fossil left out so grey keeps one meaning", className="muted"),
         ]),
     ])

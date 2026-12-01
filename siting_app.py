@@ -5,14 +5,15 @@ Prototype of the v5 siting mock-up. Run: `python siting_app.py`, then open
 http://127.0.0.1:8051 (the map prototype in app.py keeps port 8050).
 
 Six linked views (see headroom/views/, one file each):
-  1 The needs against each other   T1 T2   brush any panel -> filters views 2 and 4
+  1 The needs against each other   T1 T2   brush panels -> filters views 2 and 4;
+                                           brushes in different panels combine (AND)
   2 How much of each number is reported   T5
   3 Plant output: level and yearly stability   T4
   4 What countries build, and generate   T3
   5 Where in the country   T6   brush cells -> view 6 lists their plants
   6 Plants in the region   T7
-  Export shortlist button   T8
-Task numbers follow the proposed T1-T8 in Group61_Interim_ToDo.pdf.
+  Export shortlist button   T1 (keep the shortlist for hand-over)
+Task numbers follow the group's final list, T1 to T7; T2 is the high-level task.
 Click any country dot or table row to add it to the shortlist; the most
 recently added or clicked country is the one views 5 and 6 show.
 
@@ -25,7 +26,7 @@ from pathlib import Path
 from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update
 
 from headroom import config
-from headroom.data import countries, hexbin
+from headroom.data import countries, hexbin, screened
 from headroom.views import country_table, economy, hex_map, plant_list, plant_output, reporting
 
 app = Dash(
@@ -61,6 +62,7 @@ app.layout = html.Div(id="page", children=[
     dcc.Store(id="focus", data=config.DEFAULT_SHORTLIST[0]),
     dcc.Store(id="sort", data="ren_share"),
     dcc.Store(id="plant", data=None),
+    dcc.Store(id="brushes", data={}),   # view 1: {panel: {"isos": [...], "range": {...}}}
     dcc.Download(id="download"),
 
     html.Header(children=[
@@ -73,20 +75,20 @@ app.layout = html.Div(id="page", children=[
         html.Div(className="title-row sub", children=[
             html.Span("SHORTLIST", className="label"),
             html.Div(id="chips", className="chips"),
-            html.Span("click any dot or row to add · brush an axis in view 1 to filter", className="muted"),
-            html.Button(["Export shortlist ↓", html.Span("T8", className="tasks")], id="export",
+            html.Span("click any dot or row to add · brush view 1 to filter; brushes in different panels combine", className="muted"),
+            html.Button(["Export shortlist ↓", html.Span("T1", className="tasks")], id="export",
                         className="export-btn"),
             html.Span("GPPD v1.3 · Natural Earth population and 1:50m boundaries · WRI coverage note", className="muted right"),
         ]),
     ]),
 
     html.Div(className="grid", children=[
-        view(1, "The needs against each other", "T1 · T2 · every pair of the three",
+        view(1, "The needs against each other", ["T1 · ", html.B("T2 (high)"), " · every pair of the three"],
              dcc.Graph(id="v1", config=GRAPH_CONFIG, className="g-v1"),
              note=html.Span(id="v1-note"), cls="v1"),
         view(2, "How much of each number is reported", "T5", html.Div(id="v2"), cls="v2"),
         view(3, "Plant output: level and yearly stability", "T4 · reported plants",
-             dcc.Graph(id="v3", figure=plant_output.figure(), config=GRAPH_CONFIG, className="g-v3"),
+             dcc.Graph(id="v3", config=GRAPH_CONFIG, className="g-v3"),
              note=plant_output.footnote(), cls="v3"),
         view(4, "What countries build, and generate", "T3",
              html.Div([html.Div(id="v4"), country_table.legend()]), cls="v4"),
@@ -96,7 +98,8 @@ app.layout = html.Div(id="page", children=[
                 html.Div(id="v5-caption", className="map-caption"),
             ]),
              note=html.Span([html.Span(className="hex dark"), html.Span(className="hex light"),
-                             " main source holds 80%+ of the cell · less · grey: not renewable"]),
+                             " main source holds 80%+ of the cell · less · grey: not renewable · ",
+                             html.Span(id="v5-size")]),
              extra=dcc.Dropdown(id="hex-km", options=[{"label": f"{k} km cells", "value": k}
                                                        for k in config.HEX_SIZES_KM],
                                 value=config.DEFAULT_HEX_KM, clearable=False, searchable=False,
@@ -167,28 +170,82 @@ def chips(shortlist, focus):
 # --------------------------------------------------------------------------- #
 # View 1 brush -> views 1, 2 and 4
 # --------------------------------------------------------------------------- #
-def brushed(selected):
-    if not selected or not selected.get("points"):
+PANEL_OF_AXIS = {"x": "0", "x2": "1", "x3": "2"}
+
+
+def _inside(px, py, poly_x, poly_y):
+    """Ray casting point-in-polygon test (for lasso brushes)."""
+    inside = False
+    j = len(poly_x) - 1
+    for i in range(len(poly_x)):
+        if (poly_y[i] > py) != (poly_y[j] > py) and \
+                px < (poly_x[j] - poly_x[i]) * (py - poly_y[i]) / (poly_y[j] - poly_y[i]) + poly_x[i]:
+            inside = not inside
+        j = i
+    return inside
+
+
+@app.callback(Output("brushes", "data"), Input("v1", "selectedData"), State("brushes", "data"),
+              prevent_initial_call=True)
+def update_brushes(sel, brushes):
+    """Keep one brush per panel; a new box or lasso in a panel replaces that
+    panel's brush. Double-click (no selection) clears them all.
+
+    The countries inside a brush are computed from its range (data units), not
+    from Plotly's point list, because Plotly can report points of several
+    selections at once.
+    """
+    if not sel:
+        return {}
+    brushes = dict(brushes or {})
+    shape = sel.get("range") or sel.get("lassoPoints") or {}
+    for axis, panel in PANEL_OF_AXIS.items():
+        if axis not in shape:
+            continue
+        suffix = axis[1:]
+        new = {"kind": "range" if "range" in sel else "lasso",
+               "x": shape[axis], "y": shape[f"y{suffix}"]}
+        if brushes.get(panel, {}).get("x") == new["x"] and brushes.get(panel, {}).get("y") == new["y"]:
+            continue   # unchanged brush of another panel
+        xcol, ycol = economy.PAIRS[int(panel)][:2]
+        d = screened()
+        if new["kind"] == "range":
+            (x0, x1), (y0, y1) = sorted(new["x"]), sorted(new["y"])
+            hit = d[d[xcol].between(x0, x1) & d[ycol].between(y0, y1)].index
+        else:
+            hit = [iso for iso, x, y in zip(d.index, d[xcol], d[ycol]) if _inside(x, y, new["x"], new["y"])]
+        new["isos"] = sorted(hit)
+        brushes[panel] = new
+    return brushes
+
+
+def brushed(brushes):
+    """Countries inside every panel's brush (AND), or None when nothing is brushed."""
+    if not brushes:
         return None
-    isos = {p["customdata"][0] for p in selected["points"]
-            if isinstance(p.get("customdata"), list) and p["customdata"]}
-    return sorted(isos) or None
+    sets = [set(b["isos"]) for b in brushes.values()]
+    return sorted(set.intersection(*sets))
 
 
-@app.callback(Output("v1", "figure"), Input("shortlist", "data"), Input("v1", "selectedData"))
-def draw_v1(shortlist, sel):
-    return economy.figure(shortlist, brushed(sel))
+@app.callback(Output("v1", "figure"), Input("shortlist", "data"), Input("brushes", "data"))
+def draw_v1(shortlist, brushes):
+    return economy.figure(shortlist, brushed(brushes))
 
 
-@app.callback(Output("v1-note", "children"), Input("v1", "selectedData"))
-def note_v1(sel):
-    return economy.footnote(brushed(sel))
+@app.callback(Output("v1-note", "children"), Input("brushes", "data"))
+def note_v1(brushes):
+    return economy.footnote(brushed(brushes), sorted(int(k) + 1 for k in (brushes or {})))
 
 
-@app.callback(Output("v2", "children"), Input("shortlist", "data"), Input("v1", "selectedData"),
+@app.callback(Output("v2", "children"), Input("shortlist", "data"), Input("brushes", "data"),
               Input("sort", "data"))
-def draw_v2(shortlist, sel, sort_key):
-    return reporting.panel(shortlist, brushed(sel), sort_key)
+def draw_v2(shortlist, brushes, sort_key):
+    return reporting.panel(shortlist, brushed(brushes), sort_key)
+
+
+@app.callback(Output("v3", "figure"), Input("focus", "data"))
+def draw_v3(focus):
+    return plant_output.figure(focus)
 
 
 @app.callback(Output("sort", "data"), Input({"type": "sort", "key": ALL}, "n_clicks"),
@@ -200,21 +257,22 @@ def set_sort(_):
 
 
 @app.callback(Output("v4", "children"), Input("shortlist", "data"), Input("focus", "data"),
-              Input("v1", "selectedData"), Input("sort", "data"))
-def draw_v4(shortlist, focus, sel, sort_key):
-    return country_table.table(shortlist, focus, brushed(sel), sort_key)
+              Input("brushes", "data"), Input("sort", "data"))
+def draw_v4(shortlist, focus, brushes, sort_key):
+    return country_table.table(shortlist, focus, brushed(brushes), sort_key)
 
 
 # --------------------------------------------------------------------------- #
 # Views 5 and 6
 # --------------------------------------------------------------------------- #
 @app.callback(Output("v5", "figure"), Output("v5-caption", "children"), Output("v5", "selectedData"),
+              Output("v5-size", "children"),
               Input("focus", "data"), Input("hex-km", "value"), State("shortlist", "data"))
 def draw_v5(focus, km, shortlist):
     name = C.loc[focus, "name"]
     rank = "the first shortlisted country" if shortlist and shortlist[0] == focus else "the focused country"
     # A new country or cell size starts with no brush.
-    return hex_map.figure(focus, km), f"{name}, {rank}", None
+    return hex_map.figure(focus, km), f"{name}, {rank}", None, hex_map.size_note(focus, km)
 
 
 @app.callback(Output("v6", "children"), Output("v5-brush", "children"),

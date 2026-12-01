@@ -3,7 +3,8 @@ View 6 · Plants in the region (T7).
 
 Renewable plants of the focused country (or of the cells brushed in view 5),
 largest first, with a card for one plant.
-  * card    : name, source, capacity, yearly generation 2013-2019
+  * card    : name, source, capacity, data source (provenance, e.g. ENTSOE),
+              yearly generation 2013-2019
               (ink = reported, hatched = modelled estimate)
   * table   : plant, capacity bar (grey = magnitude), 2017 output in GWh
               with a hatch mark when it is modelled rather than reported
@@ -52,6 +53,8 @@ def _card(p):
             html.Div(p["name"], className="plant-name"),
             html.Div(f"{p['primary_fuel']} · {p['capacity_mw']:,.0f} MW", className="muted"),
             html.Div(f"Generation: {gen_note}", className="muted"),
+            html.Div(f"Data source: {p['source']}" if pd.notna(p["source"]) else "Data source: unknown",
+                     className="muted"),
         ]),
         _year_bars(p),
     ])
