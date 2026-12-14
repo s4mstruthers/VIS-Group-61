@@ -35,7 +35,7 @@ The base map needs an internet connection. To run fully offline, set `MAP_STYLE 
 
 ## Siting screen prototype (data-centre siting, mock-up v5)
 
-A second app on the `headroom-prototype` branch, beside the map prototype above. It asks
+A second app, beside the map prototype above (`siting_app.py`, port 8051). It asks
 *where is renewable power strong enough to study for a new data centre?* with six linked views.
 
 ```bash
@@ -64,7 +64,8 @@ are modelled and drawn hatched. The per-source coverage in view B is an external
 ## What is in the repository
 
 ```
-app.py                  Entry point: layout + callbacks that link the views
+app.py                  Map prototype entry point: layout + callbacks that link the views
+siting_app.py           Siting screen entry point (port 8051): layout + callbacks for views A to F
 vis_tool/
   config.py             Paths, fuel groupings, fixed fuel → colour mapping
   data.py               Loads the CSV, derives attributes (fuel group, age, capacity factor,
@@ -72,6 +73,8 @@ vis_tool/
   main.py               Dash app object
   views/                One file per view: plant_map, fleet_age, fuel_mix, menu
   assets/               CSS from the course's Dash template
+headroom/               Siting screen: config, derived data, country outlines, one file per
+                        view in views/, styling in assets/headroom.css
 data/
   raw/                  Original WRI files, unedited (CSV + README + release notes)
   external/             Natural Earth country population (public domain), for kW per person;
